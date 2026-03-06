@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Run ShellCheck
+      uses: ludeeus/action-shellcheck@master
+      with:
+        scandir: './scripts'
+        severity: warning
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Test scripts exist
+      run: |
+        test -f scripts/safety/backup.sh
+        test -f scripts/safety/pre_check.sh
+        test -f scripts/safety/safe_execute.sh
+        test -f scripts/emergency/rescue.sh
+        test -f scripts/emergency/doctor.sh
+        test -f scripts/progress.sh
+        test -f SAVE_ME.sh
+        test -f install.sh
+        echo "All scripts exist ✓"
+    
+    - name: Test scripts are executable
+      run: |
+        test -x scripts/safety/backup.sh
+        test -x scripts/emergency/rescue.sh
+        test -x SAVE_ME.sh
+        test -x install.sh
+        echo "All scripts are executable ✓"
